@@ -1,13 +1,13 @@
 {
-  "name": "Imposter! - משחק המתחזה",
-  "short_name": "Imposter!",
-  "description": "משחק מסיבה מהנה - מצאו את המתחזה!",
+  "name": "המרגל - Spyfall",
+  "short_name": "המרגל",
+  "description": "משחק המרגל - מצאו את המרגל שביניכם!",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#faf8f5",
-  "theme_color": "#5ba4d9",
+  "background_color": "#0d0d0d",
+  "theme_color": "#1a0a0a",
   "dir": "rtl",
   "lang": "he",
   "icons": [

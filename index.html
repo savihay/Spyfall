@@ -3,23 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>!Imposter - משחק המתחזה</title>
-    <meta name="description" content="משחק מסיבה מהנה - מצאו את המתחזה!">
+    <title>המרגל - Spyfall</title>
+    <meta name="description" content="משחק המרגל - מצאו את המרגל שביניכם!">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#5ba4d9">
+    <meta name="theme-color" content="#1a0a0a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 <body>
     <!-- Title Screen -->
-    <section id="screen-title" class="screen active" style="background: #ADD8E6; min-height: 100vh; padding: 0; margin: 0; width: 100vw; position: absolute; top: 0; left: 0; z-index: 9999;">
-        <div style="font-family: Impact, Arial Black, sans-serif; font-weight: 900; font-size: 15vw; color: #000000; text-transform: uppercase;">
-            IMP<span style="color: #4a0e1c; text-transform: lowercase;">o</span>STER
+    <section id="screen-title" class="screen active">
+        <div class="title-screen-content">
+            <div class="title-spy-icon">🕵️</div>
+            <div class="title-logo">
+                <span class="title-he">המרגל</span>
+                <span class="title-en">SPYFALL</span>
+            </div>
+            <div class="title-crosshair"></div>
         </div>
     </section>
 
@@ -53,27 +58,16 @@
                 </div>
             </div>
 
-            <!-- Topics -->
-            <div class="setup-card">
-                <h3 class="card-title">
-                    <span class="card-icon">📋</span>
-                    נושאים
-                </h3>
-                <div id="topics-container" class="topics-grid">
-                    <!-- Generated dynamically -->
-                </div>
-            </div>
-
-            <button id="btn-begin" class="btn btn-primary btn-glow" disabled>
-                <span>התחל משחק</span>
+            <button id="btn-begin" class="btn btn-primary btn-glow">
+                <span>🕵️ התחל משחק</span>
             </button>
         </div>
     </section>
 
-    <!-- Word Reveal Screen -->
+    <!-- Card Reveal Screen -->
     <section id="screen-reveal" class="screen">
         <div class="container">
-            <h2 class="screen-title">גילוי מילים</h2>
+            <h2 class="screen-title">חשיפת קלפים</h2>
             <div id="reveal-card" class="reveal-card">
                 <div class="reveal-card-inner">
                     <!-- Front: tap to reveal -->
@@ -82,7 +76,7 @@
                         <div class="reveal-tap-icon">👆</div>
                         <p class="reveal-instruction">לחץ לגלות</p>
                     </div>
-                    <!-- Back: the word or imposter message -->
+                    <!-- Back: the location or spy message -->
                     <div class="reveal-card-back">
                         <div id="reveal-content" class="reveal-content"></div>
                     </div>
@@ -100,7 +94,7 @@
         </div>
     </section>
 
-    <!-- Game Start Screen (who starts + play in real life) -->
+    <!-- Game Start Screen -->
     <section id="screen-gamestart" class="screen">
         <div class="container">
             <div class="gamestart-content">
@@ -116,9 +110,9 @@
                         <span id="info-players" class="badge-text"></span>
                     </div>
                 </div>
-                <p class="gamestart-instruction">כל שחקן בתורו אומר מילה אחת שקשורה למילה הסודית.<br>אסור להגיד את המילה עצמה!<br>המתחזה צריך להתחמק ולהשתלב!<br><br>כשתסיימו לשחק — לחצו על הכפתור לחשוף את המתחזה 👇</p>
-                <button id="btn-reveal-imposter" class="btn btn-primary btn-glow">
-                    <span>חשפו את המתחזה! 🔍</span>
+                <p class="gamestart-instruction">כל שחקן בתורו שואל שאלה לשחקן אחר על המקום.<br>המרגל צריך להשתלב בלי לדעת מה המקום!<br>השאר מנסים לגלות מי המרגל.<br><br>כשתסיימו לשחק — לחצו על הכפתור לחשוף את המרגל 👇</p>
+                <button id="btn-reveal-spy" class="btn btn-primary btn-glow">
+                    <span>חשפו את המרגל! 🔍</span>
                 </button>
             </div>
         </div>
@@ -131,17 +125,13 @@
                 <div id="results-icon" class="results-icon">🕵️</div>
                 <h2 class="screen-title">החשיפה!</h2>
                 <div class="results-reveal">
-                    <div class="results-imposter-card">
-                        <p class="results-label">המתחזה היה:</p>
-                        <p id="results-imposter" class="results-imposter-name"></p>
+                    <div class="results-spy-card">
+                        <p class="results-label">המרגל היה:</p>
+                        <p id="results-spy" class="results-spy-name"></p>
                     </div>
-                    <div class="results-word-card">
-                        <p class="results-label">המילה הסודית:</p>
-                        <p id="results-word" class="results-secret-word"></p>
-                    </div>
-                    <div class="results-hint-card">
-                        <p class="results-label">הרמז שהמתחזה קיבל:</p>
-                        <p id="results-hint" class="results-hint-word"></p>
+                    <div class="results-location-card">
+                        <p class="results-label">המקום הסודי:</p>
+                        <p id="results-location" class="results-location-name"></p>
                     </div>
                 </div>
                 <div class="results-buttons">
@@ -158,7 +148,7 @@
         </div>
     </section>
 
-    <script src="js/topics.js"></script>
+    <script src="js/locations.js"></script>
     <script src="js/app.js"></script>
     <script>
         if ('serviceWorker' in navigator) {

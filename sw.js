@@ -1,17 +1,11 @@
-const CACHE_NAME = 'imposter-v3';
+const CACHE_NAME = 'spyfall-v1';
 const ASSETS = [
     './',
     './index.html',
     './css/style.css',
     './js/app.js',
-    './js/topics.js',
-    './topics/index.json',
-    './topics/animals.json',
-    './topics/food.json',
-    './topics/countries.json',
-    './topics/professions.json',
-    './topics/sports.json',
-    './topics/objects.json',
+    './js/locations.js',
+    './locations.json',
     './icons/icon-192.png',
     './icons/icon-512.png'
 ];

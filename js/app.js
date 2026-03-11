@@ -1,7 +1,7 @@
 /**
- * Imposter! — Main game logic
+ * המרגל (Spyfall) — Main game logic
  * 
- * Flow: Title → Setup → Word Reveal → Game Start → Results
+ * Flow: Title → Setup → Card Reveal → Game Start → Results
  */
 
 (() => {
@@ -11,13 +11,12 @@
     const state = {
         playerCount: 4,
         playerNames: [],
-        selectedTopics: [],
-        secretWord: null,   // { word, hint, topicName }
-        imposterIndex: -1,
+        secretLocation: null,
+        spyIndex: -1,
         firstPlayerIndex: -1,
         currentRevealIndex: 0,
-        hasRevealed: false,       // Has current player revealed the card?
-        isTransitioning: false    // Prevents flash when switching cards
+        hasRevealed: false,
+        isTransitioning: false
     };
 
     // ===== DOM Elements =====
@@ -45,8 +44,6 @@
     function renderSetup() {
         renderPlayerCount();
         renderPlayerNames();
-        renderTopics();
-        updateBeginButton();
     }
 
     function renderPlayerCount() {
@@ -68,49 +65,6 @@
             });
             container.appendChild(input);
         }
-    }
-
-    async function renderTopics() {
-        const container = $('#topics-container');
-        const topics = TopicsManager.getTopics();
-
-        if (topics.length === 0) {
-            container.innerHTML = '<p style="color: var(--text-muted); grid-column: 1/-1; text-align: center;">טוען נושאים...</p>';
-            return;
-        }
-
-        container.innerHTML = '';
-        topics.forEach(topic => {
-            const btn = document.createElement('button');
-            btn.className = 'topic-btn';
-            if (state.selectedTopics.includes(topic.name)) {
-                btn.classList.add('selected');
-            }
-            btn.innerHTML = `
-                <span class="topic-icon">${topic.icon}</span>
-                <span>${topic.name}</span>
-            `;
-            btn.addEventListener('click', () => {
-                toggleTopic(topic.name);
-                btn.classList.toggle('selected');
-                updateBeginButton();
-            });
-            container.appendChild(btn);
-        });
-    }
-
-    function toggleTopic(name) {
-        const idx = state.selectedTopics.indexOf(name);
-        if (idx >= 0) {
-            state.selectedTopics.splice(idx, 1);
-        } else {
-            state.selectedTopics.push(name);
-        }
-    }
-
-    function updateBeginButton() {
-        const btn = $('#btn-begin');
-        btn.disabled = state.selectedTopics.length === 0;
     }
 
     // Player count controls
@@ -145,15 +99,15 @@
             }
         }
 
-        // Pick random word from selected topics
-        state.secretWord = TopicsManager.getRandomWord(state.selectedTopics);
-        if (!state.secretWord) {
-            alert('לא נמצאו מילים בנושאים שנבחרו');
+        // Pick random location
+        state.secretLocation = LocationsManager.getRandomLocation();
+        if (!state.secretLocation) {
+            alert('לא נמצאו מקומות');
             return;
         }
 
-        // Pick random imposter
-        state.imposterIndex = Math.floor(Math.random() * state.playerCount);
+        // Pick random spy
+        state.spyIndex = Math.floor(Math.random() * state.playerCount);
 
         // Pick random first player
         state.firstPlayerIndex = Math.floor(Math.random() * state.playerCount);
@@ -166,7 +120,7 @@
         renderReveal();
     }
 
-    // ===== Word Reveal Phase =====
+    // ===== Card Reveal Phase =====
     function renderReveal() {
         const card = $('#reveal-card');
         const playerName = state.playerNames[state.currentRevealIndex];
@@ -174,7 +128,6 @@
 
         // Reset card to front (not flipped)
         card.classList.remove('flipped');
-        // Hide the next button until they reveal
         state.hasRevealed = false;
         nextBtn.classList.add('hidden');
 
@@ -187,16 +140,17 @@
 
         // Prepare back content
         const contentDiv = $('#reveal-content');
-        if (state.currentRevealIndex === state.imposterIndex) {
+        if (state.currentRevealIndex === state.spyIndex) {
+            // Spy sees only that they are the spy
             contentDiv.innerHTML = `
-                <div class="reveal-imposter-label">אתה המתחזה! 🕵️</div>
-                <div class="reveal-hint-label">הרמז שלך:</div>
-                <div class="reveal-hint">${state.secretWord.hint}</div>
+                <div class="reveal-spy-icon">🕵️</div>
+                <div class="reveal-spy-label">אתה המרגל!</div>
             `;
         } else {
+            // Regular player sees the location
             contentDiv.innerHTML = `
-                <div class="reveal-role">המילה הסודית:</div>
-                <div class="reveal-word">${state.secretWord.word}</div>
+                <div class="reveal-role">המקום:</div>
+                <div class="reveal-location">${state.secretLocation}</div>
             `;
         }
 
@@ -281,29 +235,27 @@
         $('#info-players').textContent = `${state.playerCount} שחקנים`;
     }
 
-    // Reveal imposter button
-    $('#btn-reveal-imposter').addEventListener('click', () => {
+    // Reveal spy button
+    $('#btn-reveal-spy').addEventListener('click', () => {
         showScreen('results');
         renderResults();
     });
 
     // ===== Results Screen =====
     function renderResults() {
-        $('#results-imposter').textContent = state.playerNames[state.imposterIndex];
-        $('#results-word').textContent = state.secretWord.word;
-        $('#results-hint').textContent = state.secretWord.hint;
+        $('#results-spy').textContent = state.playerNames[state.spyIndex];
+        $('#results-location').textContent = state.secretLocation;
     }
 
-    // Play again (same settings, new word)
+    // Play again (same settings, new location)
     $('#btn-play-again').addEventListener('click', () => {
         startGame();
     });
 
-    // New game (back to title)
+    // New game (back to setup)
     $('#btn-new-game').addEventListener('click', () => {
-        state.selectedTopics = TopicsManager.getTopics().map(t => t.name);
-        state.secretWord = null;
-        state.imposterIndex = -1;
+        state.secretLocation = null;
+        state.spyIndex = -1;
         state.firstPlayerIndex = -1;
         state.currentRevealIndex = 0;
         state.hasRevealed = false;
@@ -314,21 +266,20 @@
 
     // ===== Initialization =====
     async function init() {
-        await TopicsManager.loadTopics();
-        state.selectedTopics = TopicsManager.getTopics().map(t => t.name);
-        console.log(`Loaded ${TopicsManager.getTopics().length} topics`);
+        await LocationsManager.loadLocations();
+        console.log(`Loaded ${LocationsManager.getLocations().length} locations`);
 
         setTimeout(() => {
             const titleScreen = $('#screen-title');
-            titleScreen.style.transition = 'opacity 0.5s ease';
+            titleScreen.style.transition = 'opacity 0.8s ease';
             titleScreen.style.opacity = '0';
             setTimeout(() => {
                 showScreen('setup');
                 renderSetup();
                 titleScreen.style.opacity = '1';
                 titleScreen.style.transition = '';
-            }, 500);
-        }, 2000);
+            }, 800);
+        }, 2500);
     }
 
     init();
